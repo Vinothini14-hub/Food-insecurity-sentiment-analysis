@@ -1,0 +1,25 @@
+1. Data preprocessing
+- Original dataset: 34,103 records.
+- Malaysia relevance candidates: 8,402 records.
+- Topic filtering: 648 records.
+- Removed one empty text and one duplicate.
+- Final dataset: 646 records.
+2. Graph 1 – Sentiment Distribution
+
+367 positive-labelled tweets (56.81%) and 279 negative-labelled tweets (43.19%). The dataset shows moderate class imbalance.
+
+3. Graph 2 – Monthly Tweet Volume
+
+Tweet activity fluctuated between February 2022 and March 2023. The highest volume occurred in March 2023.
+
+4. Graph 3 – Top 20 Frequent Words
+
+Words such as food, expensive, price and prices appeared frequently, highlighting food affordability discussions.
+
+5. Train-Test Split
+
+Training: 516 records. Testing: 130 records. Stratified sampling was performed using seed 42, with no overlapping record IDs.
+
+6. Limitations
+
+Keyword filtering may exclude relevant tweets or include unrelated tweets. Translation errors may affect interpretation. Existing sentiment labels are not independently human-verified. Word frequencies are influenced by the filtering keywords.

@@ -1,0 +1,46 @@
+FILTERING JUSTIFICATION AND MANUAL REVIEW
+
+1. Dataset Filtering
+
+The original dataset contained 34,103 tweets. Since our project focuses on food insecurity and food affordability in Malaysia, tweets without identifiable Malaysian location or content references were excluded. After Malaysia relevance filtering, 8,402 records remained.
+
+English and Malay keywords related to food prices, food affordability, food shortages and food assistance were used to identify relevant tweets. Initially, 466 records were identified. After reviewing sample tweets and adding more relevant keywords, the number increased to 648.
+
+One empty record and one duplicate record were removed, resulting in a final dataset of 646 records.
+
+2. Justification for Dataset Reduction
+
+The original dataset contained many unrelated tweets about ordinary hunger, religious fasting, personal food preferences and general discussions. These tweets do not necessarily represent food insecurity or food affordability issues.
+
+Therefore, filtering was necessary to improve the relevance of the dataset. The final 646 records represent approximately 1.89% of the original dataset. This reduction was caused by relevance filtering and data cleaning, not EDA.
+
+3. Manual Review
+
+A random sample of 30 retained tweets and 30 excluded tweets was reviewed with AI assistance using random seed 42.
+
+Most retained tweets discussed rising food prices, expensive groceries, food shortages and food affordability.
+
+For example, record 8112 discussed an increase in nasi lemak prices, while record 7344 discussed possible food shortages.
+
+Most excluded tweets discussed ordinary hunger, fasting and unrelated personal matters. However, some potentially relevant tweets were also excluded. For example, records 9246 and 25250 discussed grocery prices and food affordability.
+
+4. Limitations
+
+Keyword-based filtering may miss relevant tweets that use slang or different expressions. Some unrelated tweets may also be retained because they contain matching keywords.
+
+Location information and translated text may not always be accurate. The existing sentiment labels were not independently validated by human annotators.
+
+5. Final Dataset
+
+Total records: 646
+Positive records: 367
+Negative records: 279
+Training records: 516
+Testing records: 130
+Random seed: 42
+
+MD5 checksum verification confirmed that the final dataset and train-test split remained unchanged after the code corrections.
+
+6. Conclusion
+
+The filtering process prioritises relevant tweets rather than dataset size. The existing 646 records are proposed for both R and Spark modelling to ensure a consistent comparison, subject to team approval.
