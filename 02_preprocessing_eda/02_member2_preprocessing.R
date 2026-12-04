@@ -2,7 +2,7 @@ library(tidyverse)
 library(tidytext)
 library(lubridate)
 #Load dataset
-data <- read_csv("food_security_processed_data.csv")
+data <- read_csv("data/raw/food_security_processed_data.csv")
 # Inspect dataset
 dim(data)
 names(data)
