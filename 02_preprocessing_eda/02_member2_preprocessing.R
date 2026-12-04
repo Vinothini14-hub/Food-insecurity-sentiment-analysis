@@ -1,8 +1,21 @@
 library(tidyverse)
 library(tidytext)
 library(lubridate)
-#Load dataset
-data <- read_csv("data/raw/food_security_processed_data.csv")
+
+# Create output folders
+dir.create("data", showWarnings = FALSE)
+dir.create("outputs", showWarnings = FALSE)
+dir.create("visualisations", showWarnings = FALSE)
+dir.create("documentation", showWarnings = FALSE)
+
+# Load dataset
+input_path <- "data/raw/food_security_processed_data.csv"
+
+if (!file.exists(input_path)) {
+  input_path <- "food_security_processed_data.csv"
+}
+
+data <- read_csv(input_path)
 # Inspect dataset
 dim(data)
 names(data)
@@ -132,6 +145,7 @@ malaysia_data <- malaysia_data %>%
 
 # Check topic relevance counts
 table(malaysia_data$topic_relevant)
+initial_topic_count <- sum(malaysia_data$topic_relevant)
 
 # Review topic-matched tweets
 set.seed(42)
@@ -215,6 +229,7 @@ cleaned_data <- cleaned_data %>%
 
 # Check remaining records
 nrow(cleaned_data)
+non_empty_count <- nrow(cleaned_data)
 
 # Count duplicate texts
 sum(duplicated(cleaned_data$text))
@@ -304,7 +319,7 @@ graph1 <- ggplot(cleaned_data,
 print(graph1)
 
 # Save graph
-ggsave("eda_01.png", graph1,
+ggsave("visualisations/eda_01.png", graph1,
        width = 8, height = 5, dpi = 300)
 
 # EDA Graph 2: Monthly tweet volume
@@ -334,7 +349,7 @@ graph2 <- ggplot(monthly_data,
 print(graph2)
 
 # Save graph
-ggsave("eda_02.png", graph2,
+ggsave("visualisations/eda_02.png", graph2,
        width = 10, height = 5, dpi = 300)
 
 # EDA Graph 3: Top 20 frequent words
@@ -365,7 +380,7 @@ graph3 <- ggplot(word_counts,
 print(graph3)
 
 # Save graph
-ggsave("eda_03.png", graph3,
+ggsave("visualisations/eda_03.png", graph3,
        width = 8, height = 7, dpi = 300)
 
 # Create final modelling dataset
@@ -379,14 +394,14 @@ final_model_dataset <- bind_rows(
 # Export final dataset
 write_csv(
   final_model_dataset,
-  "final_model_dataset.csv"
+  "data/final_model_dataset.csv"
 )
 
 # Export shared split IDs
 write_csv(
   final_model_dataset %>%
     select(record_id, split),
-  "split_ids.csv"
+  "data/split_ids.csv"
 )
 
 # Verify final dataset
@@ -410,9 +425,9 @@ cleaning_audit <- tibble(
   records = c(
     nrow(data),
     nrow(malaysia_data),
-    466,
+    initial_topic_count,
     nrow(topic_data),
-    647,
+    non_empty_count,
     nrow(cleaned_data)
   )
 )
@@ -428,19 +443,19 @@ cleaning_audit <- tibble(
   # Check exported files
   list.files()
 
-write_csv(cleaning_audit, "cleaning_audit.csv")
+write_csv(cleaning_audit, "outputs/cleaning_audit.csv")
 
 # Label mapping
 label_mapping <- cleaned_data %>%
   count(sentiment_label, label)
 
-write_csv(label_mapping, "label_mapping.csv")
+write_csv(label_mapping, "outputs/label_mapping.csv")
 
 # Train-test split summary
 split_summary <- final_model_dataset %>%
   count(split, label)
 
-write_csv(split_summary, "split_summary.csv")
+write_csv(split_summary, "outputs/split_summary.csv")
 
 # Verify outputs
 print(cleaning_audit)
