@@ -97,9 +97,10 @@ food-insecurity-sentiment-analysis/
 │   ├── raw/
 │   │   ├── food_security_tweets_malaysia.csv
 │   │   └── food_security_processed_data.csv
-│   │
-│   └── database/
-│       └── food_insecurity.db
+│   ├── database/
+│   │   └── food_insecurity.db
+│   ├── final_model_dataset.csv
+│   └── split_ids.csv
 │
 ├── scripts/
 │   ├── inspect_dataset.py
@@ -115,6 +116,24 @@ food-insecurity-sentiment-analysis/
 │   ├── monthly_data_analysis.py
 │   ├── monthly_sentiment_analysis.py
 │   └── monthly_risk_analysis.py
+│
+├── 02_preprocessing_eda/
+│   └── 02_member2_preprocessing.R
+│
+├── outputs/
+│   ├── cleaning_audit.csv
+│   ├── label_mapping.csv
+│   └── split_summary.csv
+│
+├── visualisations/
+│   ├── eda_01.png
+│   ├── eda_02.png
+│   └── eda_03.png
+│
+├── documentation/
+│   ├── eda_notes.txt
+│   ├── filtering_justification.txt
+│   └── tweet_relevance_review.csv
 │
 ├── screenshots/
 ├── .gitignore
