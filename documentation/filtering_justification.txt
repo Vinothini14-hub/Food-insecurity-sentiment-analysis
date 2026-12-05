@@ -14,15 +14,29 @@ The original dataset contained many unrelated tweets about ordinary hunger, reli
 
 Therefore, filtering was necessary to improve the relevance of the dataset. The final 646 records represent approximately 1.89% of the original dataset. This reduction was caused by relevance filtering and data cleaning, not EDA.
 
-3. Manual Review
+3. Tweet Relevance Review
 
-A random sample of 30 retained tweets and 30 excluded tweets was reviewed with AI assistance using random seed 42.
+A random sample of 30 retained tweets and 30 excluded tweets was reviewed using random seed 42. Classification decisions were confirmed by the reviewer using AI-assisted suggestions.
 
-Most retained tweets discussed rising food prices, expensive groceries, food shortages and food affordability.
+Retained tweets:
+- Relevant: 19
+- Irrelevant: 1
+- Uncertain: 10
 
-For example, record 8112 discussed an increase in nasi lemak prices, while record 7344 discussed possible food shortages.
+Excluded tweets:
+- Relevant: 0
+- Irrelevant: 28
+- Uncertain: 2
 
-Most excluded tweets discussed ordinary hunger, fasting and unrelated personal matters. However, some potentially relevant tweets were also excluded. For example, records 9246 and 25250 discussed grocery prices and food affordability.
+The retained sample included discussions about rising food prices, food shortages and food affordability. However, some records had ambiguous relevance.
+
+The excluded sample mainly contained ordinary hunger and unrelated discussions. Records 18102 and 22224 discussed food affordability, but their Malaysian connection could not be verified.
+
+These findings support the rationale for relevance filtering while highlighting its limitations. The sample does not establish the accuracy of the entire dataset.
+
+The complete review log is available in documentation/tweet_relevance_review.csv.
+
+No changes were made to the final dataset or train-test split following this review.
 
 4. Limitations
 
