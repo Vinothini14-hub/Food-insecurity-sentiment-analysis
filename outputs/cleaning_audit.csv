@@ -1,0 +1,7 @@
+stage,records
+Original dataset,34103
+Malaysia relevance filtering,8402
+Initial topic filtering,466
+Refined topic filtering,648
+Empty text removal,647
+Duplicate removal,646

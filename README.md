@@ -97,9 +97,10 @@ food-insecurity-sentiment-analysis/
 │   ├── raw/
 │   │   ├── food_security_tweets_malaysia.csv
 │   │   └── food_security_processed_data.csv
-│   │
-│   └── database/
-│       └── food_insecurity.db
+│   ├── database/
+│   │   └── food_insecurity.db
+│   ├── final_model_dataset.csv
+│   └── split_ids.csv
 │
 ├── scripts/
 │   ├── inspect_dataset.py
@@ -115,6 +116,24 @@ food-insecurity-sentiment-analysis/
 │   ├── monthly_data_analysis.py
 │   ├── monthly_sentiment_analysis.py
 │   └── monthly_risk_analysis.py
+│
+├── 02_preprocessing_eda/
+│   └── 02_member2_preprocessing.R
+│
+├── outputs/
+│   ├── cleaning_audit.csv
+│   ├── label_mapping.csv
+│   └── split_summary.csv
+│
+├── visualisations/
+│   ├── eda_01.png
+│   ├── eda_02.png
+│   └── eda_03.png
+│
+├── documentation/
+│   ├── eda_notes.txt
+│   ├── filtering_justification.txt
+│   └── tweet_relevance_review.csv
 │
 ├── screenshots/
 ├── .gitignore
@@ -221,3 +240,76 @@ python scripts/sql_analysis.py
 ---
 
 *Big Data Analysis – Group Project*
+
+## 11. Team Contribution – Member 2: Data Preprocessing and EDA
+
+### Preprocessing Methodology
+
+- Imported 34,103 processed records using R.
+- Assigned unique record IDs before filtering.
+- Applied Malaysia relevance filtering using location and tweet content, retaining 8,402 records.
+- Applied English and Malay food insecurity and affordability keywords, retaining 648 records.
+- Removed empty text and duplicate records, resulting in 646 records.
+- Normalised text by converting to lowercase, removing URLs and mentions, and standardising whitespace while preserving negation.
+- Combined negative and very negative labels into negative, and positive and very positive labels into positive.
+
+### Final Dataset
+
+| Category | Records |
+|---|---:|
+| Positive | 367 |
+| Negative | 279 |
+| Total | 646 |
+| Training | 516 |
+| Testing | 130 |
+
+A stratified 80:20 train-test split was generated using seed 42. No overlapping record IDs were found between the training and testing sets.
+
+### R Packages and Dependencies
+
+- R 4.4.0
+- tidyverse
+- tidytext
+- lubridate
+- RStudio (optional IDE)
+
+### Execution Instructions
+
+Open R or RStudio from the repository root directory. Install the required packages:
+
+```r
+install.packages(c("tidyverse", "tidytext", "lubridate"))
+```
+
+Run the preprocessing script:
+
+```r
+source("02_preprocessing_eda/02_member2_preprocessing.R")
+```
+
+### Generated Outputs
+
+- `data/final_model_dataset.csv`
+- `data/split_ids.csv`
+- `outputs/cleaning_audit.csv`
+- `outputs/label_mapping.csv`
+- `outputs/split_summary.csv`
+- `visualisations/eda_01.png`
+- `visualisations/eda_02.png`
+- `visualisations/eda_03.png`
+- `documentation/eda_notes.txt`
+- `documentation/filtering_justification.txt`
+
+### Limitations
+
+Keyword-based filtering may exclude relevant tweets or retain irrelevant tweets. Location information and translations may be inaccurate. Sentiment labels are inherited from the supplied dataset and are not independently verified ground truth.
+
+### Tweet Relevance Review
+
+A relevance review was conducted on 60 randomly selected tweets, consisting of 30 retained and 30 excluded records, using seed 42. The reviewer confirmed the classifications using AI-assisted suggestions.
+
+The findings support the filtering approach while highlighting limitations in geographical and topic relevance. The sample does not establish the accuracy of the entire dataset.
+
+Review log: `documentation/tweet_relevance_review.csv`
+
+The final dataset of 646 records and the existing train-test split remain unchanged. Members 3 and 4 should use the same shared dataset and split IDs for consistent model evaluation.
