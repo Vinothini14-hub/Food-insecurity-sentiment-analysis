@@ -1,0 +1,5 @@
+"model","actual_class","support","correct_predictions","incorrect_predictions","error_rate"
+"Logistic Regression","negative",56,35,21,0.375
+"Logistic Regression","positive",74,50,24,0.324324324324324
+"Multinomial Naive Bayes","negative",56,28,28,0.5
+"Multinomial Naive Bayes","positive",74,48,26,0.351351351351351

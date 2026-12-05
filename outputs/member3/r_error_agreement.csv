@@ -1,0 +1,5 @@
+"outcome","count","percentage"
+"Both models correct",66,50.7692307692308
+"Only Logistic Regression correct",19,14.6153846153846
+"Only Naive Bayes correct",10,7.69230769230769
+"Both models incorrect",35,26.9230769230769
