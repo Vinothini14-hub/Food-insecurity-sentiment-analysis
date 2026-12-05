@@ -285,4 +285,12 @@ source("02_preprocessing_eda/02_member2_preprocessing.R")
 
 Keyword-based filtering may exclude relevant tweets or retain irrelevant tweets. Location information and translations may be inaccurate. Sentiment labels are inherited from the supplied dataset and are not independently verified ground truth.
 
-The 60-record manual review log is pending completion. Members 3 and 4 should use the same shared dataset and split IDs for consistent model evaluation.
+### Tweet Relevance Review
+
+A relevance review was conducted on 60 randomly selected tweets, consisting of 30 retained and 30 excluded records, using seed 42. The reviewer confirmed the classifications using AI-assisted suggestions.
+
+The findings support the filtering approach while highlighting limitations in geographical and topic relevance. The sample does not establish the accuracy of the entire dataset.
+
+Review log: `documentation/tweet_relevance_review.csv`
+
+The final dataset of 646 records and the existing train-test split remain unchanged. Members 3 and 4 should use the same shared dataset and split IDs for consistent model evaluation.
