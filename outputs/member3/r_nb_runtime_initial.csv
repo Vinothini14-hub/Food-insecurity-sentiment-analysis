@@ -1,0 +1,2 @@
+platform,model,fit_seconds,predict_seconds
+R,Multinomial Naive Bayes,0.049999999999272404,0.020000000000436557

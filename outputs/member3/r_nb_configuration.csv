@@ -1,0 +1,17 @@
+Parameter,Value
+Platform,R
+Model,Multinomial Naive Bayes
+Implementation,Sparse matrix operations
+Matrix package version,1.7.5
+Laplace smoothing,1
+Class prior method,Laplace-smoothed training frequencies
+Feature weighting,TF-IDF
+Additional normalisation,None
+Prediction rule,Maximum log score
+Tie handling,Negative class
+Random seed,42
+Hyperparameter selection,Fixed baseline
+Training records,516
+Testing records,130
+Input features,2557
+Number of classes,2

@@ -1,0 +1,3 @@
+Split,Documents,Features,Total_positions,Nonzero_entries,Sparsity_percent,Zero_vector_documents,Sparse_memory_KB
+train,516,2557,1319412,6178,99.5318,0,281.51
+test,130,2557,332410,1080,99.6751,0,197.64
