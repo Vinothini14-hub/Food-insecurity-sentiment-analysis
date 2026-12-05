@@ -1,0 +1,14 @@
+Tokenisation: Unigram
+Regular expression: [a-z]+(?:'[a-z]+)*
+Lowercase: ASCII uppercase to lowercase
+Normalise curly apostrophes to straight apostrophes
+Stopword list: stopwords.csv
+Negation words and contractions preserved
+Stemming: None
+Lemmatization: None
+Minimum document frequency: 1
+Vocabulary fitted using training data only
+Vocabulary ordering: C locale alphabetical
+Feature index: Zero-based
+Testing OOV terms excluded
+All original train/test records retained

@@ -1,0 +1,11 @@
+Term frequency: Raw term count
+IDF: ln((N+1)/(DF+1))
+Training documents: 516
+Vocabulary size: 2557
+Vocabulary: Training documents only
+IDF: Training documents only
+Testing IDF: Reuse training IDF
+Additional normalisation: None
+Feature index: Zero-based in exported CSV
+Class order: negative, positive
+Record order: Original shared split order

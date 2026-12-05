@@ -313,3 +313,227 @@ The findings support the filtering approach while highlighting limitations in ge
 Review log: `documentation/tweet_relevance_review.csv`
 
 The final dataset of 646 records and the existing train-test split remain unchanged. Members 3 and 4 should use the same shared dataset and split IDs for consistent model evaluation.
+
+
+
+---
+
+## 12. Team Contribution - Member 3: R Text Mining and Sentiment Classification
+
+### Overview
+
+Member 3 implemented the R-based text mining and sentiment classification pipeline using the shared modelling dataset prepared by Member 2. The implementation includes dataset validation, text tokenisation, TF-IDF feature extraction, Logistic Regression, Multinomial Naive Bayes, performance evaluation, visualisation and computational runtime benchmarking.
+
+### Shared Dataset Configuration
+
+| Component | Value |
+|---|---:|
+| Total modelling records | 646 |
+| Training records | 516 |
+| Testing records | 130 |
+| Negative records | 279 |
+| Positive records | 367 |
+| Training negative records | 223 |
+| Training positive records | 293 |
+| Testing negative records | 56 |
+| Testing positive records | 74 |
+| Split seed | 42 |
+| Shared stopwords | 699 |
+| TF-IDF features | 2,557 |
+
+The existing train-test split prepared by Member 2 was retained without additional random splitting. Dataset integrity was verified using MD5 checksums, and no overlapping record IDs or duplicate texts were identified between the training and testing sets.
+
+### Text Mining and Feature Extraction
+
+- Applied English unigram tokenisation.
+- Removed stopwords while preserving relevant negation terms.
+- Constructed the vocabulary using training documents only.
+- Assigned zero-based feature indices for R and Spark compatibility.
+- Calculated term frequency using raw token counts.
+- Calculated IDF using ln((N + 1) / (DF + 1)).
+- Applied training-derived vocabulary and IDF weights to testing documents.
+- Constructed sparse TF-IDF matrices without additional normalisation.
+- Excluded metadata and sentiment-label-derived features.
+
+The resulting training matrix contained 516 records and 2,557 features, while the testing matrix contained 130 records and the same 2,557 features.
+
+### Classification Models
+
+#### Logistic Regression
+
+- Implementation: glmnet
+- Classification type: Binary
+- Regularisation: L2 Ridge
+- Alpha: 0
+- Lambda: 0.01
+- Additional standardisation: Disabled
+- Intercept: Enabled
+- Classification threshold: 0.5
+- Positive prediction rule: Probability greater than 0.5
+
+#### Multinomial Naive Bayes
+
+- Implementation: Custom sparse-matrix-based R classifier
+- Model type: Multinomial
+- Laplace smoothing: 1
+- Class priors: Laplace-smoothed training class frequencies
+- Features: Non-negative TF-IDF weights
+- Prediction rule: Maximum class log-score
+- Tie handling: Negative class
+
+Both models were trained using fixed configurations without hyperparameter tuning on the held-out testing set.
+
+### Model Performance Results
+
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1-score |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 65.38% | 64.87% | 65.03% | 64.92% |
+| Multinomial Naive Bayes | 58.46% | 57.50% | 57.43% | 57.45% |
+| Majority-Class Baseline | 56.92% | 28.46% | 50.00% | 36.27% |
+
+Logistic Regression achieved the highest classification performance among the evaluated R models.
+
+### Confusion Matrix Results
+
+| Model | TN | FP | FN | TP | Correct | Incorrect |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 35 | 21 | 24 | 50 | 85 | 45 |
+| Multinomial Naive Bayes | 28 | 28 | 26 | 48 | 76 | 54 |
+
+Both models were evaluated using the same 130 held-out testing records.
+
+### Runtime Benchmarking
+
+Computational runtime was measured separately for:
+
+1. TF-IDF feature construction.
+2. Model training.
+3. Testing-set prediction.
+
+Repeated execution batches were used to improve timing resolution. Median elapsed time was calculated across three measured trials.
+
+Total workflow runtime was estimated as the sum of feature construction, training and prediction times.
+
+Warm-up executions, package loading, file input/output, external evaluation and visualisation generation were excluded.
+
+Actual runtime results are available in:
+
+- `outputs/member3/r_runtime.csv`
+- `outputs/member3/r_runtime_summary.csv`
+- `outputs/member3/r_runtime_batch_details.csv`
+- `outputs/member3/r_runtime_methodology.txt`
+- `outputs/member3/r_environment.txt`
+
+Runtime comparisons with Spark should account for hardware, execution mode, caching and optimisation differences.
+
+### R Packages and Dependencies
+
+The implementation was developed and tested using R 4.6.1.
+
+Required packages:
+
+- readr
+- dplyr
+- tidyr
+- tidytext
+- stringr
+- stringi
+- Matrix
+- glmnet
+- ggplot2
+
+RStudio is recommended as an optional development environment.
+
+### Execution Instructions
+
+Open R or RStudio from the repository root directory.
+
+Ensure the following shared dataset files are available:
+
+- `data/final_model_dataset.csv`
+- `data/split_ids.csv`
+
+Install the required R packages:
+
+    install.packages(c(
+      "readr",
+      "dplyr",
+      "tidyr",
+      "tidytext",
+      "stringr",
+      "stringi",
+      "Matrix",
+      "glmnet",
+      "ggplot2"
+    ))
+
+Execute the Member 3 script:
+
+    source("scripts/03_member3_R_models.R")
+
+The script automatically generates model outputs and visualisations.
+
+The complete modelling run also generates trained model objects and sparse feature matrices as RDS files. These files can be regenerated locally and are not included in the initial GitHub commit.
+
+### Member 3 Project Structure
+
+    scripts/
+    └── 03_member3_R_models.R
+
+    outputs/
+    └── member3/
+        ├── dataset_version.csv
+        ├── stopwords.csv
+        ├── vocabulary.csv
+        ├── idf_weights.csv
+        ├── tfidf_sample.csv
+        ├── r_metrics.csv
+        ├── r_class_metrics.csv
+        ├── r_predictions.csv
+        ├── r_confusion_matrices.csv
+        ├── r_baseline_comparison.csv
+        ├── r_runtime.csv
+        ├── r_runtime_summary.csv
+        ├── r_runtime_batch_details.csv
+        ├── r_runtime_methodology.txt
+        ├── r_environment.txt
+        └── Other model and validation outputs
+
+    visualisations/
+    └── member3/
+        ├── r_confusion_lr.png
+        ├── r_confusion_nb.png
+        ├── r_performance_comparison.png
+        ├── r_per_class_comparison.png
+        ├── r_baseline_comparison.png
+        ├── r_tfidf.png
+        ├── r_lr_coefficients.png
+        ├── r_nb_feature_analysis.png
+        └── r_runtime_comparison.png
+
+### Reproducibility and Validation
+
+- Verified shared dataset and split integrity using MD5 checksums.
+- Verified training-only vocabulary and IDF construction.
+- Verified training and testing feature alignment.
+- Verified model prediction consistency.
+- Reconstructed evaluation metrics from exported predictions.
+- Verified shared R-Spark runtime export schema.
+- Generated nine publication-quality PNG figures.
+
+### Limitations
+
+The final modelling dataset contains only 646 records following geographical and topic relevance filtering.
+
+The sentiment labels were inherited from the supplied dataset and should not be interpreted as independently verified ground truth.
+
+Keyword-based filtering, language variation, translation inaccuracies, contextual ambiguity and out-of-vocabulary terms may affect classification performance.
+
+Small-dataset runtime measurements do not establish large-scale computational scalability.
+
+### Member 4 Integration
+
+The shared R results, vocabulary, IDF weights, prediction files, runtime measurements and technical configurations were prepared for Member 4's Spark MLlib implementation.
+
+Both platforms should use identical dataset versions, split IDs, feature definitions and evaluation metrics for a meaningful comparison.
+

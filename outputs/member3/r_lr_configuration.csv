@@ -1,0 +1,18 @@
+Parameter,Value
+Platform,R
+Model,Logistic Regression
+Package,5.2
+Family,binomial
+Regularisation,L2 Ridge
+Alpha,0
+Lambda,0.01
+Standardize,FALSE
+Intercept,TRUE
+Threshold,0.5
+Maximum iterations,1e+05
+Convergence tolerance,1e-7
+Random seed,42
+Hyperparameter selection,Fixed baseline
+Training records,516
+Testing records,130
+Input features,2557

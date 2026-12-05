@@ -1,0 +1,12 @@
+Metric,Value
+Total records,646
+Total columns,4
+Training records,516
+Testing records,130
+Positive records,367
+Negative records,279
+Missing values,0
+Duplicate IDs,0
+Duplicate texts,0
+Overlapping train/test IDs,0
+Overlapping train/test texts,0
