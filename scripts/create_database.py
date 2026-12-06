@@ -13,15 +13,32 @@ os.makedirs(database_folder, exist_ok=True)
 
 database_path = os.path.join(database_folder, "food_insecurity.db")
 
-# Connect to SQLite database
-connection = sqlite3.connect(database_path)
-
 print("DATABASE CREATION")
 print("=" * 50)
 
-# Load raw dataset
-raw_df = pd.read_csv(raw_file, dtype={"ID": "string"})
+# Load raw dataset (handle UTF-8 BOM)
+raw_df = pd.read_csv(
+    raw_file,
+    dtype={"ID": "string"},
+    encoding="utf-8-sig"
+)
 
+# Add unique raw row identifier
+raw_df.insert(0, "raw_row_id", range(1, len(raw_df) + 1))
+
+# Load processed dataset
+processed_df = pd.read_csv(
+    processed_file,
+    encoding="utf-8-sig"
+)
+
+# Add unique processed record identifier
+processed_df.insert(0, "record_id", range(1, len(processed_df) + 1))
+
+# Connect to SQLite database
+connection = sqlite3.connect(database_path)
+
+# Import raw dataset
 raw_df.to_sql(
     "raw_tweets",
     connection,
@@ -29,12 +46,10 @@ raw_df.to_sql(
     index=False
 )
 
-print("Raw dataset imported successfully!")
+print("\nRaw dataset imported successfully!")
 print("Raw records:", len(raw_df))
 
-# Load processed dataset
-processed_df = pd.read_csv(processed_file)
-
+# Import processed dataset
 processed_df.to_sql(
     "processed_tweets",
     connection,
@@ -45,8 +60,28 @@ processed_df.to_sql(
 print("\nProcessed dataset imported successfully!")
 print("Processed records:", len(processed_df))
 
+# Verify identifiers
+print("\nIDENTIFIER VERIFICATION")
+
+for table, column in [
+    ("raw_tweets", "raw_row_id"),
+    ("processed_tweets", "record_id")
+]:
+    total = connection.execute(
+        f"SELECT COUNT(*) FROM {table}"
+    ).fetchone()[0]
+
+    unique = connection.execute(
+        f"SELECT COUNT(DISTINCT {column}) FROM {table}"
+    ).fetchone()[0]
+
+    print(f"\n{table}")
+    print("Total records:", total)
+    print("Unique identifiers:", unique)
+
 # Verify database tables
 print("\nDATABASE TABLES")
+
 tables = pd.read_sql_query(
     "SELECT name FROM sqlite_master WHERE type='table'",
     connection
@@ -54,16 +89,7 @@ tables = pd.read_sql_query(
 
 print(tables)
 
-# Verify record counts
-print("\nRECORD COUNTS")
-
-for table in ["raw_tweets", "processed_tweets"]:
-    result = pd.read_sql_query(
-        f"SELECT COUNT(*) AS total_records FROM {table}",
-        connection
-    )
-    print(table, ":", result.iloc[0, 0])
-
 connection.close()
 
 print("\nDatabase creation completed!")
+

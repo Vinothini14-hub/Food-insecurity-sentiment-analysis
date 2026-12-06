@@ -1,0 +1,17 @@
+dataset_name,column_name,data_type,total_records,missing_values,unique_values
+raw_tweets,Datetime,str,75336,0,34929
+raw_tweets,ID,float64,75336,0,7983
+raw_tweets,Username,str,75336,0,21870
+raw_tweets,Text,str,75336,0,34103
+raw_tweets,Location,str,75336,14581,6560
+processed_tweets,Datetime,str,34103,0,34021
+processed_tweets,Username,str,34103,0,21517
+processed_tweets,Text,str,34103,0,34103
+processed_tweets,Location,str,34103,0,6470
+processed_tweets,translated_Text,str,34103,0,33763
+processed_tweets,Cleaned_Text,str,34103,154,30759
+processed_tweets,sentiment_score,float64,34103,0,1436
+processed_tweets,sentiment_label,str,34103,0,4
+processed_tweets,risk_level,str,34103,0,3
+processed_tweets,assigned_topic,str,34103,0,4
+processed_tweets,risk_score,int64,34103,0,3

@@ -1,0 +1,3 @@
+dataset_name,file_path,total_records,total_columns,missing_cells,duplicate_rows,completeness_percentage
+raw_tweets,data/raw/food_security_tweets_malaysia.csv,75336,5,14581,31906,96.13
+processed_tweets,data/raw/food_security_processed_data.csv,34103,11,154,0,99.96
