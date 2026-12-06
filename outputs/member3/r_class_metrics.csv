@@ -1,0 +1,5 @@
+platform,model,class,precision,recall,f1,support,predicted_count,correct_predictions
+R,Logistic Regression,negative,0.5932203389830508,0.625,0.6086956521739131,56,59,35
+R,Logistic Regression,positive,0.704225352112676,0.6756756756756757,0.689655172413793,74,71,50
+R,Multinomial Naive Bayes,negative,0.5185185185185185,0.5,0.509090909090909,56,54,28
+R,Multinomial Naive Bayes,positive,0.631578947368421,0.6486486486486487,0.64,74,76,48

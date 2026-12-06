@@ -1,0 +1,17 @@
+Metric,Value
+Training documents,516
+Testing documents,130
+Training tokens before stopword removal,14728
+Training tokens after stopword removal,6767
+Training stopwords removed,7961
+Testing tokens before stopword removal,3594
+Testing tokens after stopword removal,1616
+Testing stopwords removed,1978
+Training vocabulary size,2557
+Recognised testing tokens,1201
+Out-of-vocabulary tokens,415
+Unique out-of-vocabulary terms,373
+Out-of-vocabulary rate (%),25.68
+Training documents without usable tokens,0
+Testing documents without usable tokens,0
+Shared stopword list size,699

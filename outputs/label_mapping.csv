@@ -1,0 +1,5 @@
+sentiment_label,label,n
+negative,negative,252
+positive,positive,269
+very negative,negative,27
+very positive,positive,98

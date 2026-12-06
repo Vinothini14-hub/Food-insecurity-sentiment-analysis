@@ -1,0 +1,76 @@
+MEMBER 3 - R RUNTIME BENCHMARKING METHODOLOGY
+
+1. Experimental configuration
+Platform: R
+Measured trials: 3
+Training records: 516
+Testing records: 130
+Input features: 2557
+Random seed: 42
+Minimum calibration batch duration: 0.5 seconds
+
+2. Timing method
+Elapsed wall-clock time was measured using proc.time().
+Warm-up and calibration executions were excluded.
+Short operations were repeated in calibrated batches.
+Batch elapsed time was divided by the repetition count.
+Each reported trial represents an average per execution.
+The median of three measured trials was reported.
+Garbage collection was requested before measured batches.
+
+3. Feature construction scope
+Starts with the validated in-memory training and testing text.
+Includes tokenisation and stopword removal.
+Includes training-only vocabulary and IDF calculation.
+Includes TF-IDF weighting and sparse matrix construction.
+Includes transformation of the held-out testing documents.
+Excludes importing CSV files and preparing the stopword list.
+Feature construction is shared by both classification models.
+
+4. Model training scope
+Logistic Regression uses the fixed L2 ridge configuration.
+Logistic Regression lambda: 0.01
+Logistic Regression alpha: 0
+Additional feature standardisation is disabled.
+Multinomial Naive Bayes uses sparse matrix operations.
+Laplace smoothing: 1
+No hyperparameter tuning is included.
+Training uses preconstructed training feature matrices.
+
+5. Prediction scope
+Prediction uses the existing fitted model and test feature matrix.
+Includes model scores or probabilities and predicted class labels.
+Logistic Regression threshold: 0.5
+Naive Bayes uses the maximum log-score prediction rule.
+Prediction CSV export and external evaluation are excluded.
+
+6. Total runtime convention
+Total seconds = feature seconds + fit seconds + predict seconds.
+Shared feature construction time is counted once per model workflow.
+The same feature construction trial is used for both models.
+Total runtime is an additive estimate, not a directly timed end-to-end run.
+The median total is calculated from individual trial totals.
+
+7. Excluded operations
+Package loading and application startup.
+Dataset import and file writing.
+Plot generation and screenshot creation.
+Warm-up and timing calibration.
+External validation and performance metric computation.
+
+8. R and Spark comparison requirements
+Use identical dataset versions and train/test record IDs.
+Use equivalent tokenisation, stopwords, vocabulary and TF-IDF.
+Use comparable model configurations and timing boundaries.
+Record Spark execution mode, caching and hardware information.
+Materialise Spark lazy operations before stopping each timer.
+Use three measured trials where feasible.
+Report any differences in execution scope and solver configuration.
+
+9. Limitations
+Repeated batch measurements represent warmed execution performance.
+They do not represent cold-start latency.
+The dataset contains only 646 modelling records.
+Runtime results may vary with hardware and system workload.
+Small-scale results do not establish large-scale scalability.
+Cross-platform differences must be interpreted cautiously.

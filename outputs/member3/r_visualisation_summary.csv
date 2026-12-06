@@ -1,0 +1,9 @@
+filename,width_pixels,height_pixels,size_KB,file_exists,dimensions_match
+r_confusion_lr.png,2700,2100,157.89,TRUE,TRUE
+r_confusion_nb.png,2700,2100,151.11,TRUE,TRUE
+r_performance_comparison.png,3300,2100,144.29,TRUE,TRUE
+r_per_class_comparison.png,3600,2100,172.62,TRUE,TRUE
+r_baseline_comparison.png,3600,2100,150.55,TRUE,TRUE
+r_tfidf.png,3000,2100,173.89,TRUE,TRUE
+r_lr_coefficients.png,3000,2700,212.51,TRUE,TRUE
+r_nb_feature_analysis.png,3000,2700,207.56,TRUE,TRUE

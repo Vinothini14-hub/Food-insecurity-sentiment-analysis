@@ -1,0 +1,13 @@
+platform,model,actual,predicted,count
+R,Logistic Regression,negative,negative,35
+R,Logistic Regression,positive,negative,24
+R,Logistic Regression,negative,positive,21
+R,Logistic Regression,positive,positive,50
+R,Multinomial Naive Bayes,negative,negative,28
+R,Multinomial Naive Bayes,positive,negative,26
+R,Multinomial Naive Bayes,negative,positive,28
+R,Multinomial Naive Bayes,positive,positive,48
+R,Majority-Class Baseline,negative,negative,0
+R,Majority-Class Baseline,positive,negative,0
+R,Majority-Class Baseline,negative,positive,56
+R,Majority-Class Baseline,positive,positive,74
