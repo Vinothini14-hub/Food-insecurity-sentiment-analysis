@@ -813,42 +813,31 @@ comparison.
 
 ### Generated Outputs
 
-Member 4's outputs are organised under the `Member4_Spark/` directory.
-
-``` text
-Member4_Spark/
+```text
+Repository/
 |
-|-- README_Member4_Spark.md
-|-- dashboard.html
+|-- scripts/
+|   |-- Member4_Spark.ipynb
 |
-|-- datasets/
-|   |-- Spark prediction exports
-|   |-- Overall evaluation metrics
-|   |-- Per-class evaluation metrics
-|   |-- Confusion matrix data
-|   |-- Logistic Regression coefficient data
-|   |-- Naive Bayes feature likelihood and analysis data
-|   |-- R-versus-Spark comparison metrics
-|   |-- Runtime summary and comparison data
-|
-|-- models/
-|   |-- Saved Spark Logistic Regression model
+|-- outputs/
+|   |-- member4_output/
+|       |-- Spark prediction and evaluation outputs
+|       |-- Overall and per-class metrics
+|       |-- Confusion matrix data
+|       |-- TF-IDF and feature-related exports
+|       |-- R-versus-Spark comparison results
+|       |-- Runtime benchmarking results
+|       |-- Saved model-related files
 |
 |-- visualisations/
-|   |-- sentiment_distribution.png
-|   |-- monthly_tweet_volume.png
-|   |-- top_20_frequent_words.png
-|   |-- four_model_performance_comparison.png
-|   |-- four_model_per_class_comparison.png
-|   |-- four_model_confusion_matrix_comparison.png
-|   |-- runtime_dumbbell_comparison.png
-|   |-- runtime_stacked_bar_comparison.png
-|   |-- spark_lr_coefficients.png
-|   |-- spark_nb_feature_analysis.png
-|   |-- Other comparison and analysis figures
-|
-|-- member3_r/
-    |-- R handover materials and reference outputs
+|   |-- member4_visualisations/
+|       |-- Exploratory data analysis figures
+|       |-- Four-model performance comparison
+|       |-- Per-class performance comparison
+|       |-- Confusion matrix comparison
+|       |-- Runtime comparison charts
+|       |-- Logistic Regression coefficient analysis
+|       |-- Naive Bayes feature analysis
 ```
 
 Spark CSV exports may be stored as directories containing one or more
@@ -911,3 +900,60 @@ and feature representation.
 The custom Spark Multinomial Naive Bayes implementation was used to
 reproduce the R methodology; it should not be described as the built-in
 Spark MLlib NaiveBayes estimator.
+
+### Running the Implementation
+
+The Member 4 Apache Spark implementation is provided as a Jupyter Notebook.
+
+Notebook location:
+
+- `scripts/Member4_Spark.ipynb`
+
+The notebook is designed to run in Google Colab using Python, Java, Apache Spark and PySpark.
+
+To execute the implementation:
+
+1. Open `scripts/Member4_Spark.ipynb` in Google Colab.
+2. Ensure the required project datasets and reference files are available.
+3. Execute the notebook cells sequentially, starting from the environment configuration and dataset loading sections.
+4. Allow the notebook to complete the preprocessing, TF-IDF construction, model training, prediction, evaluation and runtime benchmarking procedures.
+
+The implementation reuses the existing shared dataset and predefined train-test split. No additional dataset splitting is performed.
+
+### Generated Outputs
+
+The generated Member 4 experimental outputs are available in:
+
+- `outputs/member4_output/`
+
+These outputs include:
+
+- Spark Logistic Regression predictions and evaluation results.
+- Spark Multinomial Naive Bayes predictions and evaluation results.
+- Overall and per-class performance metrics.
+- Confusion matrix data.
+- Logistic Regression coefficient analysis.
+- Naive Bayes feature likelihood and analysis results.
+- Runtime benchmarking results.
+- R-versus-Spark comparison datasets.
+- Exported model-related data and supporting experimental results.
+
+### Visualisations
+
+All Member 4 visualisation files are available in:
+
+- `visualisations/member4_visualisations/`
+
+The visualisations include:
+
+- Exploratory data analysis figures.
+- Four-model predictive performance comparison.
+- Per-class performance comparison.
+- Confusion matrix comparison.
+- Runtime comparison charts.
+- Logistic Regression coefficient analysis.
+- Multinomial Naive Bayes feature analysis.
+
+### Implementation Evidence
+
+The Member 4 implementation notebook provides the code and execution outputs documenting the Spark workflow, including environment configuration, dataset validation, text preprocessing, TF-IDF construction, classification, model evaluation, runtime benchmarking and R-versus-Spark comparison.
