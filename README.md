@@ -587,380 +587,322 @@ The nine generated analytical figures are available in:
 
 ## 13. Team Contribution -- Member 4: Apache Spark Implementation
 
-### Overview
+Member 4 implemented the Apache Spark sentiment-classification workflow and compared its results with Member 3's R implementation. The work covers Spark environment configuration, text preprocessing, TF-IDF feature construction, Logistic Regression, custom Multinomial Naive Bayes, model evaluation, runtime benchmarking, visualisation and the comparison dashboard.
 
-Member 4 implemented the Spark-based sentiment classification workflow
-and compared its results with Member 3's R implementation. The work
-covers Spark environment configuration, text preprocessing, TF-IDF
-feature construction, Logistic Regression, Multinomial Naive Bayes,
-model evaluation, runtime benchmarking, visualisation and the final
-comparison dashboard.
+The implementation reuses the shared modelling dataset and predefined train-test split prepared by the group. No new train-test split was generated.
 
-The implementation uses the shared modelling dataset and predefined
-train-test split prepared by Members 2 and 3. No new train-test split
-was generated.
-
-### Environment and Execution Configuration
+## Environment and Execution Configuration
 
 The implementation was developed and executed in Google Colab.
 
-| Component | Recorded Configuration |
+| Component | Recorded configuration |
 |---|---|
 | Python | 3.13.18 |
 | Java | OpenJDK 21.0.13.1 |
 | Apache Spark | 4.0.5 |
 | PySpark | 4.0.5 |
-| Execution Mode | `local[*]` |
-| Operating System | Linux (Google Colab) |
-| CPU | Intel Xeon CPU @ 2.20GHz, 2 logical cores |
+| Execution mode | `local[*]` |
+| Operating system | Linux (Google Colab) |
+| CPU | Intel Xeon CPU @ 2.20GHz, 2 logical CPU cores |
 
-The recorded experiment used local Spark execution in Google Colab. It
-was not conducted on a multi-node Spark cluster.
+The experiment used local Spark execution in Google Colab. It was not conducted on a multi-node Spark cluster. Colab runtime storage is temporary; save or download the notebook and required outputs before the runtime is reset.
 
-### Shared Dataset and Split
+## Shared Dataset and Train-Test Split
 
-The existing shared dataset and split identifiers were reused to
-maintain consistency with the R implementation.
+The existing shared dataset and split identifiers were reused to maintain consistency with the R implementation.
 
 | Category | Records |
 |---|---:|
-| Total Dataset | 646 |
-| Training Set | 516 |
-| Testing Set | 130 |
-| Negative Training Records | 223 |
-| Positive Training Records | 293 |
-| Negative Testing Records | 56 |
-| Positive Testing Records | 74 |
+| Total dataset | 646 |
+| Training set | 516 |
+| Testing set | 130 |
+| Negative training records | 223 |
+| Positive training records | 293 |
+| Negative testing records | 56 |
+| Positive testing records | 74 |
 
-Record IDs were read and handled as character strings. The predefined
-split IDs were retained, and no additional random split was generated.
+Record IDs were read and handled as character strings. The predefined split IDs were retained, and no additional random split was generated.
 
-### Text Preprocessing and TF-IDF Feature Construction
+## Text Preprocessing and TF-IDF Feature Construction
 
-The Spark implementation followed the shared tokenisation rules and
-feature extraction methodology.
+The Spark implementation followed the shared tokenisation rules and feature-extraction methodology:
 
--   Converted ASCII uppercase letters to lowercase.
--   Normalised curly apostrophes to straight apostrophes.
--   Applied the token pattern `[a-z]+(?:'[a-z]+)*`.
--   Used the shared stopword list containing 699 terms.
--   Preserved protected negation terms and contractions ending in `n't`.
--   Did not apply stemming or lemmatisation.
--   Constructed the vocabulary using training records only.
--   Used a minimum document frequency of 1.
--   Ordered vocabulary terms alphabetically.
--   Assigned zero-based feature indices.
--   Excluded test terms not present in the training vocabulary.
--   Retained all original documents.
+- Converted ASCII uppercase letters to lowercase.
+- Normalised curly apostrophes to straight apostrophes.
+- Applied the token pattern `[a-z]+(?:'[a-z]+)*`.
+- Used the shared stopword list containing 699 terms.
+- Preserved protected negation terms and contractions ending in `n't`.
+- Did not apply stemming or lemmatisation.
+- Constructed the vocabulary using training records only.
+- Used a minimum document frequency of 1.
+- Ordered vocabulary terms alphabetically.
+- Assigned zero-based feature indices.
+- Excluded test terms not present in the training vocabulary.
+- Retained all original train and test documents.
 
 The final vocabulary contained 2,557 features.
 
 The inverse document frequency was calculated as:
 
-`IDF(t) = ln((N + 1) / (DF(t) + 1))`
+```text
+IDF(t) = ln((N + 1) / (DF(t) + 1))
+```
 
-TF-IDF values were calculated using raw term frequency multiplied by the
-training-derived IDF value. No additional vector normalisation was
-applied. The same training vocabulary and IDF weights were used to
-transform the testing records.
+TF-IDF values were calculated using raw term frequency multiplied by the training-derived IDF value. No additional vector normalisation was applied. The same training vocabulary and IDF weights were used to transform the testing records.
 
-The generated vocabulary, IDF weights and sample TF-IDF values were
-checked against the shared reference files supplied for the project.
+The generated vocabulary, IDF weights and sample TF-IDF values were checked against the shared reference files supplied for the project.
 
-### Spark Classification Models
+## Spark Classification Models
 
-#### Logistic Regression
+### Logistic Regression
 
-Logistic Regression was implemented using the PySpark MLlib
-`LogisticRegression` estimator.
+Logistic Regression was implemented using the PySpark MLlib `LogisticRegression` estimator.
 
 | Parameter | Configuration |
 |---|---:|
 | `regParam` | 0.01 |
 | `elasticNetParam` | 0.0 |
-| `standardization` | False |
-| `fitIntercept` | True |
+| `standardization` | `False` |
+| `fitIntercept` | `True` |
 | `maxIter` | 100000 |
 | `tol` | 1e-7 |
+| Classification threshold | 0.5 |
 
-The negative class was encoded as `0.0` and the positive class as `1.0`.
-The final prediction rule assigned the positive class only when its
-predicted probability was strictly greater than 0.5.
+The negative class was encoded as `0.0` and the positive class as `1.0`. The positive class was assigned only when its predicted probability was strictly greater than 0.5.
 
-The fitted model, predictions, evaluation results and coefficient
-analysis were exported.
+The fitted Spark Logistic Regression model was saved under `models/spark_lr_model/`. Its Spark metadata records the model class, Spark version and fitted parameter configuration.
 
-#### Multinomial Naive Bayes
+### Multinomial Naive Bayes
 
-Multinomial Naive Bayes was implemented using custom PySpark DataFrame
-operations to reproduce Member 3's R methodology. This implementation
-did not use Spark MLlib's built-in `NaiveBayes` estimator.
+Multinomial Naive Bayes was implemented using custom PySpark DataFrame operations to reproduce Member 3's R methodology. It did **not** use Spark MLlib's built-in `NaiveBayes` estimator.
 
 | Parameter | Configuration |
 |---|---|
 | Model | Multinomial Naive Bayes |
-| Smoothing | 1.0 |
+| Laplace smoothing | 1.0 |
 | Classes | Negative and Positive |
-| Vocabulary Size | 2,557 |
+| Vocabulary size | 2,557 |
 
-Class priors and smoothed class-conditional feature likelihoods were
-calculated from the training data. Test document log scores were
-calculated using the TF-IDF values, log feature likelihoods and class
-log priors. A stable softmax transformation was used to calculate class
-probabilities. The class with the higher log score was selected; ties
-were assigned to the negative class.
+Class priors and smoothed class-conditional feature likelihoods were calculated from the training data. Test-document log scores were calculated using TF-IDF values, log feature likelihoods and class log priors. A stable softmax transformation was used to calculate class probabilities. The class with the higher log score was selected; ties were assigned to the negative class.
 
-### Model Evaluation Results
+The ZIP package contains the Naive Bayes predictions, class priors, feature likelihoods and analysis exports. It does not contain a separately saved Naive Bayes model object; the custom model can be reconstructed from its exported parameters and implementation.
+
+## Model Evaluation Results
 
 Both Spark models were evaluated on the shared 130-record testing set.
+
+### Overall performance
 
 | Model | Accuracy | Macro Precision | Macro Recall | Macro F1-score |
 |---|---:|---:|---:|---:|
 | Logistic Regression | 65.38% | 64.87% | 65.03% | 64.92% |
 | Multinomial Naive Bayes | 58.46% | 57.50% | 57.43% | 57.45% |
 
-#### Per-class performance
+### Per-class performance
 
-| Model | Class | Precision | Recall | F1-score |
-|---|---|---:|---:|---:|
-| Logistic Regression | Negative | 59.32% | 62.50% | 60.87% |
-| Logistic Regression | Positive | 70.42% | 67.57% | 68.97% |
-| Multinomial Naive Bayes | Negative | 51.85% | 50.00% | 50.91% |
-| Multinomial Naive Bayes | Positive | 63.16% | 64.86% | 64.00% |
+| Model | Class | Precision | Recall | F1-score | Support |
+|---|---|---:|---:|---:|---:|
+| Logistic Regression | Negative | 59.32% | 62.50% | 60.87% | 56 |
+| Logistic Regression | Positive | 70.42% | 67.57% | 68.97% | 74 |
+| Multinomial Naive Bayes | Negative | 51.85% | 50.00% | 50.91% | 56 |
+| Multinomial Naive Bayes | Positive | 63.16% | 64.86% | 64.00% | 74 |
 
-#### Confusion matrix counts
+### Confusion matrix counts
 
-| Model | True Negative (TN) | False Positive (FP) | False Negative (FN) | True Positive (TP) |
+The class order is negative, then positive.
+
+| Model | True Negative | False Positive | False Negative | True Positive |
 |---|---:|---:|---:|---:|
 | Logistic Regression | 35 | 21 | 24 | 50 |
 | Multinomial Naive Bayes | 28 | 28 | 26 | 48 |
 
-The corresponding R and Spark implementations produced matching reported
-overall and per-class metrics for each algorithm on the shared test set.
+The corresponding R and Spark implementations produced matching reported overall and per-class metrics for each algorithm on the shared test set.
 
-### Runtime Benchmarking
+## Runtime Benchmarking
 
-Runtime was measured separately for feature construction, model training
-and prediction. Three trials were recorded for each stage, and the
-median was used for the reported stage time.
+Runtime was measured separately for feature construction, model training and prediction. Three measured trials were recorded for each model on each platform. Each trial's total was calculated by adding its feature-construction, training and prediction times. The reported total is the **median of the three individual trial totals**.
 
-| Platform | Model | Feature Construction (s) | Training (s) | Prediction (s) | Additive Total (s) |
+All runtime values below are in seconds.
+
+| Platform | Model | Feature construction | Training | Prediction | Median trial total |
 |---|---|---:|---:|---:|---:|
-| R | Logistic Regression | 0.435000 | 0.029688 | 0.004531 | 0.470469 |
-| Spark | Logistic Regression | 28.907131 | 104.667712 | 7.478290 | 141.053133 |
-| R | Multinomial Naive Bayes | 0.435000 | 0.002109 | 0.001348 | 0.438457 |
-| Spark | Multinomial Naive Bayes | 28.907131 | 13.468600 | 23.029012 | 65.404743 |
+| R | Logistic Regression | 0.435000 | 0.029688 | 0.004531 | **0.470469** |
+| Spark | Logistic Regression | 27.732005 | 81.545961 | 3.333594 | **113.524242** |
+| R | Multinomial Naive Bayes | 0.435000 | 0.002109 | 0.001348 | **0.438457** |
+| Spark | Multinomial Naive Bayes | 27.732005 | 9.637985 | 13.903888 | **50.428927** |
 
-The total is an additive estimate calculated from the feature
-construction, training and prediction stage medians. It is not a
-directly measured end-to-end runtime.
+### Total-runtime calculation
 
-The timing procedures differed between R and Spark. The R implementation
-used calibrated repeated batches with `proc.time()`, while Spark used
-`time.perf_counter()` and materialised lazy operations through Spark
-actions. Runtime comparisons should therefore be interpreted in the
-context of the recorded environment and measurement methodology. The
-local Spark experiment does not establish performance on a distributed
-cluster or on larger datasets.
+For each measured trial:
 
-### R-versus-Spark Comparison
+```text
+Trial total = feature construction time + training time + prediction time
+```
+
+The final reported total is the median of those individual trial totals. It is **not** calculated by adding the three independently calculated stage medians. Feature construction is shared by the two model workflows within the same platform and trial, and is counted once in each model's workflow total.
+
+The feature-construction, training and prediction columns in the table show the median of each stage across its three trials. The median trial total is calculated separately from the three trial-level totals. Consequently, the three displayed stage medians may not sum exactly to the displayed median trial total. The stacked runtime visualisation stacks the stage medians and annotates the separately calculated median trial total; interpret the annotation as the reported total rather than as the exact sum of the displayed bar segments.
+
+The runtime exports include:
+
+- `datasets/r_spark_runtime_trials.csv` — combined individual R and Spark trial measurements.
+- `datasets/spark_runtime_trials.csv` — Spark-only trial measurements.
+- `datasets/spark_runtime_summary.csv` — Spark median, minimum, maximum and standard-deviation summaries.
+- `datasets/runtime_comparison.csv` — consolidated four-row R-versus-Spark runtime comparison, with stage medians and the median of trial totals.
+
+### Timing methodology and limitations
+
+The R implementation used calibrated repeated batches measured with `proc.time()`. Spark used `time.perf_counter()` and materialised lazy operations through Spark actions before stopping the relevant timers. Warm-up and calibration executions, file import/export, plot generation and external metric calculation were excluded according to the recorded timing procedures.
+
+The timing procedures and execution environments differed between R and Spark. R ran locally on Windows, while Spark ran in Google Colab using local execution. Therefore, the results should be interpreted in the context of the recorded hardware, software and measurement methodology. They are not a universal benchmark of R against Spark.
+
+The dataset contains only 646 records. These results do not demonstrate Spark performance on a larger dataset or a distributed cluster.
+
+## R-versus-Spark Comparison
 
 The comparison covered:
 
-1.  Overall predictive performance using accuracy, macro precision,
-    macro recall and macro F1-score.
-2.  Per-class precision, recall and F1-score for negative and positive
-    sentiment.
-3.  Confusion matrices and the distribution of correct and incorrect
-    predictions.
-4.  Runtime for feature construction, model training and prediction.
-5.  Feature-level interpretation of Logistic Regression coefficients and
-    Naive Bayes log-likelihood differences.
+1. Overall predictive performance using accuracy, macro precision, macro recall and macro F1-score.
+2. Per-class precision, recall and F1-score for negative and positive sentiment.
+3. Confusion matrices and the distribution of correct and incorrect predictions.
+4. Runtime for feature construction, model training and prediction.
+5. Feature-level interpretation of Logistic Regression coefficients and Naive Bayes log-likelihood differences.
 
-The matching evaluation metrics indicate that the corresponding R and
-Spark implementations produced consistent predictions at the reported
-metric level when using the shared data split and feature methodology. R
-recorded shorter runtimes under the measured small-dataset experimental
-conditions. The local Spark timing results should not be generalised to
-distributed Spark deployments.
+The corresponding R and Spark implementations produced matching reported overall and per-class evaluation metrics for each algorithm on the shared test set. This establishes agreement at the reported metric level; it should not be described as proof of identical record-level predictions unless the prediction files are compared by record ID.
 
-### Model Feature Analysis
+R recorded shorter runtimes under the measured small-dataset experimental conditions. Spark incurred additional execution and materialisation overhead in the local Colab environment. The local Spark timing results should not be generalised to distributed Spark deployments.
 
-Logistic Regression feature analysis examined the learned model
-coefficients. The coefficient values indicate the direction and strength
-of feature associations within the fitted model; they do not establish
-causal relationships.
+## Model Feature Analysis
 
-Naive Bayes feature analysis examined the difference between the
-positive-class and negative-class log feature probabilities. Positive
-log-likelihood differences indicate a stronger association with the
-positive class, while negative differences indicate a stronger
-association with the negative class.
+Logistic Regression feature analysis examined the learned model coefficients. Coefficient values indicate the direction and strength of feature associations within the fitted model; they do not establish causal relationships.
 
-The R and Spark feature analysis outputs were prepared for side-by-side
-comparison.
+Naive Bayes feature analysis examined the difference between the positive-class and negative-class log feature probabilities. Positive log-likelihood differences indicate a stronger association with the positive class, while negative differences indicate a stronger association with the negative class.
 
-### Generated Outputs
+The R and Spark feature-analysis outputs were prepared for side-by-side comparison.
 
-Member 4's files are organised in the repository using the following
-paths:
+## Project Folder Structure and Generated Outputs
 
-``` text
-Repository/
-|
-|-- scripts/
-|   |-- Member4_Spark.ipynb
-|
-|-- outputs/
-|   |-- member4_output/
-|       |-- Spark prediction exports
-|       |-- Overall and per-class evaluation metrics
-|       |-- Confusion matrix data
-|       |-- TF-IDF and feature-related exports
-|       |-- Logistic Regression coefficient data
-|       |-- Naive Bayes feature likelihood and analysis data
-|       |-- R-versus-Spark comparison metrics
-|       |-- Runtime summary and comparison data
-|       |-- Saved Spark Logistic Regression model, if included
-|
-|-- visualisations/
-|   |-- member4_visualisations/
-|       |-- Exploratory data analysis figures
-|       |-- Four-model performance comparison
-|       |-- Per-class performance comparison
-|       |-- Confusion matrix comparison
-|       |-- Runtime comparison charts
-|       |-- Logistic Regression coefficient analysis
-|       |-- Naive Bayes feature analysis
+The latest Member 4 ZIP package uses the following structure:
+
+```text
+Member4_Spark/
+├── dashboard.html
+├── datasets/
+│   ├── comparison_metrics.csv
+│   ├── confusion_matrix_comparison.csv
+│   ├── runtime_comparison.csv
+│   ├── r_spark_runtime_trials.csv
+│   ├── spark_runtime_trials.csv
+│   ├── spark_runtime_summary.csv
+│   ├── spark_class_metrics_complete.csv
+│   ├── Spark prediction and model-analysis exports
+│   └── Spark CSV output directories and part files
+├── member3_r/
+│   └── Member3_R_Handover/
+│       ├── READ_ME_MEMBER4.txt
+│       ├── outputs/
+│       ├── scripts/
+│       └── visualisations/
+├── models/
+│   └── spark_lr_model/
+│       ├── data/
+│       └── metadata/
+└── visualisations/
+    ├── EDA figures
+    ├── four-model comparison figures
+    ├── runtime comparison figures
+    ├── Spark Logistic Regression coefficients
+    └── Spark Naive Bayes feature analysis
 ```
 
-The `outputs/member4_output/` directory contains the exported
-experimental results, prediction data, evaluation metrics, model-related
-files and comparison outputs.
+The `datasets/` directory contains exported predictions, overall and per-class evaluation metrics, confusion matrix data, runtime trials and summaries, TF-IDF-related exports and model-analysis data.
 
-The `visualisations/member4_visualisations/` directory contains the
-exploratory analysis and model comparison figures generated or collected
-for Member 4's work.
+The `models/spark_lr_model/` directory contains the saved Spark Logistic Regression model. The custom Naive Bayes implementation is represented by its exported parameters and results rather than a separately saved model object.
 
-Spark CSV exports may be stored as directories containing one or more
-`part-*.csv` files and metadata. Preserve the complete CSV output
-directory when its contents are required.
+The `visualisations/` directory contains exploratory analysis and model-comparison figures. The dashboard embeds the figures used in its 12 labelled sections.
 
-### Running the Implementation
+Spark CSV output directories may contain `part-*.csv` files, `_SUCCESS` markers and checksum metadata. Preserve the complete Spark output directory when its contents are required; do not treat the zero-byte `_SUCCESS` markers as empty model results.
 
-The Member 4 Apache Spark implementation is provided as a Jupyter
-Notebook.
+## Running the Implementation
 
-Notebook location:
+The Member 4 Apache Spark implementation is provided as a Jupyter Notebook:
 
--   `scripts/Member4_Spark.ipynb`
+```text
+scripts/Member4_Spark.ipynb
+```
 
-The notebook is designed to run in Google Colab using Python, Java,
-Apache Spark and PySpark.
+### Dependencies
 
-To execute the implementation:
+The notebook's explicit package-installation command is:
 
-1.  Open `scripts/Member4_Spark.ipynb` in Google Colab.
-2.  Ensure the required project datasets and reference files are
-    available.
-3.  Execute the notebook cells sequentially, starting from the
-    environment configuration and dataset loading sections.
-4.  Allow the notebook to complete the preprocessing, TF-IDF
-    construction, model training, prediction, evaluation and runtime
-    benchmarking procedures.
+```python
+%pip install -q pyspark
+```
 
-The implementation reuses the existing shared dataset and predefined
-train-test split. No additional dataset splitting is performed.
+The notebook also uses Python standard-library modules and the following Python packages: `pandas`, `numpy` and `matplotlib`. These are available in the recorded Google Colab environment used for the run. If they are not available in another environment, install them with:
 
-### Generated Outputs and Implementation Evidence
+```bash
+python -m pip install pandas numpy matplotlib pyspark==4.0.5
+```
 
-Generated Member 4 experimental outputs are available in:
+The recorded run used Python 3.13.18, OpenJDK 21.0.13.1, Apache Spark 4.0.5 and PySpark 4.0.5. Check the installed versions before execution; a different environment may produce different results or require compatibility adjustments. The notebook creates a Spark session with `local[*]`.
 
--   `outputs/member4_output/`
+### Required handover files and upload instructions
 
-These outputs include:
+Before running the data-loading and modelling sections, prepare the files handed over by the earlier group members. In Google Colab, **Cell 5** contains the upload prompt:
 
--   Spark Logistic Regression predictions and evaluation results.
--   Spark Multinomial Naive Bayes predictions and evaluation results.
--   Overall and per-class performance metrics.
--   Confusion matrix data.
--   Logistic Regression coefficient analysis.
--   Naive Bayes feature likelihood and analysis results.
--   Runtime benchmarking results.
--   R-versus-Spark comparison datasets.
--   Exported model-related data and supporting experimental results.
+```python
+from google.colab import files
 
-### Visualisations
+uploaded = files.upload()
+```
 
-All Member 4 visualisation files are available in:
+Run this cell and select the required files from your computer. The upload dialog allows multiple files to be selected in one operation. Upload the following files (the names below are the expected names used by the notebook and its later processing cells):
 
--   `visualisations/member4_visualisations/`
+| File to upload | Purpose / source |
+|---|---|
+| `final_model_dataset.csv` | Final shared modelling dataset prepared by the earlier data-preparation stage. |
+| `split_ids.csv` | The fixed training/testing record assignments. Do not generate a new split. |
+| `stopwords.csv` | Shared stopword list used by the agreed tokenisation procedure. |
+| `vocabulary.csv` | Training-only ordered vocabulary and feature indices supplied in the handover. |
+| `idf_weights.csv` | Training-derived IDF values supplied in the handover. |
+| `tfidf_sample.csv` | Reference TF-IDF sample used to validate feature construction. |
+| `Member3_R_Handover.zip` | Member 3's R handover package, including the R outputs, metrics, runtime measurements and visualisations used for the R-versus-Spark comparison. |
+| `monthly_tweet_volume.png` | EDA visualisation supplied for the final comparison/dashboard. |
+| `sentiment_distribution.png` | EDA visualisation supplied for the final comparison/dashboard. |
+| `top_20_frequent_words.png` | EDA visualisation supplied for the final comparison/dashboard. |
 
-The visualisations include:
+The six CSV files are checked by **Cell 6**. Make sure each is reported as `FOUND` before proceeding. The Member 3 ZIP is extracted by a later notebook cell into the Member 3 handover folder. The three PNG files are used by the visualisation/dashboard preparation steps. Keep the filenames unchanged; if a file has a different name, rename it to the expected name before uploading.
 
--   Exploratory data analysis figures.
--   Four-model predictive performance comparison.
--   Per-class performance comparison.
--   Confusion matrix comparison.
--   Runtime comparison charts.
--   Logistic Regression coefficient analysis.
--   Multinomial Naive Bayes feature analysis.
+The screenshot below illustrates the files to select in the Colab upload prompt. The actual file picker and folder location may differ depending on where the files are stored on your computer.
 
-### Implementation Evidence
+### Execution sequence
 
-The Member 4 implementation notebook provides the code and execution
-outputs documenting the Spark workflow, including environment
-configuration, dataset validation, text preprocessing, TF-IDF
-construction, classification, model evaluation, runtime benchmarking and
-R-versus-Spark comparison.
+To reproduce the workflow in Google Colab:
 
-### Main Findings
+1. Open the Member 4 notebook in Google Colab.
+2. Run the environment/version checks and the PySpark installation cell.
+3. Run **Cell 5** and upload all ten files listed above. Select the six CSV files, `Member3_R_Handover.zip` and the three EDA PNG images together.
+4. Run **Cell 6** and confirm that all six required CSV files are detected. If any file is missing, upload it before continuing. Also confirm that the ZIP and PNG files appear in the uploaded-file listing.
+5. Continue through the notebook cells sequentially. The Member 3 handover ZIP is extracted by the notebook's extraction step; do not manually create a different train-test split or replace the supplied handover outputs.
+6. Allow the notebook to complete preprocessing, TF-IDF construction, model training, prediction, evaluation, runtime benchmarking, visualisation and dashboard export.
+7. Check that the expected CSV files and figures have been generated and that the dashboard opens successfully.
+8. Save or download the generated outputs before the Colab runtime is reset.
 
--   Logistic Regression achieved higher predictive performance than
-    Multinomial Naive Bayes on the shared testing set.
--   The corresponding R and Spark implementations produced matching
-    reported overall and per-class evaluation metrics.
--   R recorded shorter runtimes in the measured experiment on the small
-    dataset.
--   Spark incurred additional execution and materialisation overhead in
-    the local Colab environment.
--   Further experiments using larger datasets and a distributed Spark
-    cluster would be required to evaluate Spark scalability.
+The implementation reuses the existing shared dataset and predefined train-test split. No additional dataset splitting is performed. Record IDs must remain strings.
 
-### Reproducibility and Execution
+## Main Findings
 
-The main implementation is provided in the Member 4 Google Colab
-notebook (`scripts/Member4_Spark.ipynb`). The notebook contains the
-environment setup, dataset loading and validation, text preprocessing,
-TF-IDF construction, model implementation, evaluation, benchmarking and
-export workflow.
+- Logistic Regression achieved higher predictive performance than Multinomial Naive Bayes on the shared testing set.
+- The corresponding R and Spark implementations produced matching reported overall and per-class evaluation metrics.
+- R recorded shorter runtimes in the measured experiment on the small dataset.
+- Spark incurred additional execution and materialisation overhead in the local Colab environment.
+- Further experiments using larger datasets and a distributed Spark cluster would be required to evaluate Spark scalability.
 
-The experiment requires the shared project data and reference files,
-including:
+## Limitations
 
--   `final_model_dataset.csv`
--   `split_ids.csv`
--   `stopwords.csv`
--   `vocabulary.csv`
--   `idf_weights.csv`
--   The shared tokenisation rules and Member 3 handover references
+The modelling dataset contains 646 records, and the Spark runtime experiment was conducted using local execution. The measured runtime results do not establish performance at larger scale or on a multi-node cluster.
 
-The notebook was developed for Google Colab with the recorded Python,
-Java, Spark and PySpark versions described above. Colab runtime storage
-is temporary. Download the notebook and the complete output folder or
-save them to persistent storage before the runtime is reset.
+The sentiment labels are inherited from the shared dataset and should not be treated as independently verified ground truth. Classification results are also dependent on the shared preprocessing rules, vocabulary and feature representation.
 
-### Limitations
-
-The modelling dataset contains 646 records, and the runtime experiment
-was conducted using local Spark execution. The measured runtime results
-do not establish performance at larger scale or on a multi-node cluster.
-
-The sentiment labels are inherited from the shared dataset and should
-not be treated as independently verified ground truth. Classification
-results are also dependent on the shared preprocessing rules, vocabulary
-and feature representation.
-
-The custom Spark Multinomial Naive Bayes implementation was used to
-reproduce the R methodology; it should not be described as the built-in
-Spark MLlib `NaiveBayes` estimator.
+The R and Spark implementations use different software environments and timing procedures. The results should therefore be interpreted as outcomes of this particular experiment rather than a general performance ranking of the platforms.
