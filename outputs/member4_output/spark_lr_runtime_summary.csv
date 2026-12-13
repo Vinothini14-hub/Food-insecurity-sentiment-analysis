@@ -1,0 +1,2 @@
+model,feature_construction_seconds,training_seconds,prediction_seconds,total_seconds
+Logistic Regression,28.907131,104.667712,7.47829,141.05313299999997

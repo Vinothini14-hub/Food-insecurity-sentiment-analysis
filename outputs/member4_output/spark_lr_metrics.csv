@@ -1,0 +1,2 @@
+platform,model,accuracy,macro_precision,macro_recall,macro_f1,n_train,n_test
+Spark,Logistic Regression,0.6538461538461539,0.6487228455478634,0.6503378378378378,0.6491754122938531,516,130

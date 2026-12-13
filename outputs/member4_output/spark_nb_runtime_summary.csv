@@ -1,0 +1,2 @@
+model,feature_construction_seconds,training_seconds,prediction_seconds,total_seconds
+Multinomial Naive Bayes,28.907131,13.4686,23.029012,65.404743

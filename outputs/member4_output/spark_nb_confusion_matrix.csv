@@ -1,0 +1,5 @@
+actual_sentiment,predicted_sentiment,count
+negative,negative,28
+negative,positive,28
+positive,negative,26
+positive,positive,48
